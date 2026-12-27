@@ -4,6 +4,7 @@ import com.ainterview.dto.AuthResponse;
 import com.ainterview.dto.LoginRequest;
 import com.ainterview.dto.RegisterRequest;
 import com.ainterview.service.AuthService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -17,12 +18,12 @@ public class AuthController {
     private final AuthService authService;
 
     @PostMapping("/register")
-    public AuthResponse register(@RequestBody RegisterRequest request){
+    public AuthResponse register(@RequestBody @Valid RegisterRequest request){
         return authService.register(request);
     }
 
     @PostMapping("/login")
-    public AuthResponse login(@RequestBody LoginRequest request){
+    public AuthResponse login(@RequestBody @Valid LoginRequest request){
         return authService.login(request);
     }
 }
