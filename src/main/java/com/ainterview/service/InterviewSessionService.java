@@ -10,6 +10,7 @@ import com.ainterview.model.User;
 import com.ainterview.repository.InterviewSessionRepository;
 import com.ainterview.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -42,12 +43,18 @@ public class InterviewSessionService {
     }
 
     @Transactional
-    public InterviewSessionResponse completeInterview(Long sessionId){
+    public InterviewSessionResponse completeInterview(Long sessionId, String email){
         InterviewSession session = sessionRepository.findById(sessionId)
                 .orElseThrow(() -> new ResourceNotFoundException("InterviewSession", sessionId));
 
-        if(session.getStatus() == InterviewStatus.COMPLETED){
-            throw new InterviewSessionException("Session" + sessionId + "is already completed");
+        if(!sessionRepository.existsByIdAndUserEmail(sessionId, email)) {
+            throw new AccessDeniedException("You do not own this session");
+        }
+
+        if (session.getStatus() != InterviewStatus.INPROGRESS) {
+            throw new InterviewSessionException(
+                "Only an in-progress interview session can be completed"
+            );
         }
 
         session.setStatus(InterviewStatus.COMPLETED);

@@ -20,7 +20,7 @@ public class InterviewSessionController {
     }
 
     @PostMapping("/{sessionId}/complete")
-    public InterviewSessionResponse completeInterview(@PathVariable Long sessionId){
-        return sessionService.completeInterview(sessionId);
+    public InterviewSessionResponse completeInterview(@PathVariable Long sessionId, Authentication authentication){
+        return sessionService.completeInterview(sessionId, authentication.getName());
     }
 }

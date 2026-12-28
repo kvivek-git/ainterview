@@ -1,10 +1,12 @@
 package com.ainterview.controller;
 
 
+import com.ainterview.dto.CandidateQuestionResponse;
 import com.ainterview.dto.QuestionDto;
 import com.ainterview.model.Question;
 import com.ainterview.service.QuestionService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -16,21 +18,27 @@ public class QuestionController {
     private final QuestionService questionService;
 
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public Question createQuestion(@RequestBody QuestionDto dto) {
         return questionService.createQuestion(dto);
     }
 
     @GetMapping
-    public List<Question> getAllQuestions() {
-        return questionService.getAllQuestions();
+    public List<CandidateQuestionResponse> getAllQuestions() {
+
+        return questionService.getAllQuestions()
+                .stream()
+                .map(CandidateQuestionResponse::from)
+                .toList();
     }
 
     @GetMapping("/{id}")
-    public Question getQuestionById(@PathVariable Long id) {
-        return questionService.getQuestionById(id);
+    public CandidateQuestionResponse getQuestionById(@PathVariable Long id) {
+        return CandidateQuestionResponse.from(questionService.getQuestionById(id));
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public Question updateQuestion(
             @PathVariable Long id,
             @RequestBody QuestionDto dto
@@ -39,6 +47,7 @@ public class QuestionController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public String deleteQuestion(@PathVariable Long id) {
 
         questionService.deleteQuestion(id);

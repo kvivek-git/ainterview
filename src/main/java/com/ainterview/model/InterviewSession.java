@@ -24,9 +24,11 @@ public class InterviewSession {
     private User user;
 
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     @Builder.Default
     private InterviewStatus status = InterviewStatus.CREATED;
 
+    @Column(nullable = false)
     private Date startedAt;
 
     private Date endedAt;

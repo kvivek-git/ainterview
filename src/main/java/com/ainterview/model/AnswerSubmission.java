@@ -26,12 +26,14 @@ public class AnswerSubmission {
     private Question question;
 
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private ProgrammingLanguage language;
 
     @Lob
-    @Column(columnDefinition = "TEXT")
+    @Column(columnDefinition = "TEXT", nullable = false)
     private String code;
 
+    @Column(nullable = false)
     private Date submittedAt;
 
     private Integer score;
@@ -49,10 +51,22 @@ public class AnswerSubmission {
     @Column(columnDefinition = "TEXT")
     private String improvements;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    @Builder.Default
+    private EvaluationStatus evaluationStatus = EvaluationStatus.PENDING;
+
+    @Column(columnDefinition = "TEXT")
+    private String evaluationFailedReason;
+
     @PrePersist
     public void prePersist(){
         if(submittedAt == null)
             submittedAt = new Date();
+
+        if(evaluationStatus == null) {
+            evaluationStatus = EvaluationStatus.PENDING;
+        }
     }
 
 }

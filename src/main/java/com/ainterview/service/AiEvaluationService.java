@@ -1,21 +1,21 @@
 package com.ainterview.service;
 
 import com.ainterview.dto.EvaluationResult;
-import com.ainterview.model.AnswerSubmission;
-import lombok.RequiredArgsConstructor;
+import com.ainterview.exception.EvaluationException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 import com.google.genai.Client;
 import com.google.genai.types.GenerateContentResponse;
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.util.Objects;
 
 @Service
+@Profile("!test")
 @Slf4j
-public class AiEvaluationService {
+public class AiEvaluationService implements AnswerEvaluator {
     private final Client client;
     private final ObjectMapper objectMapper;
 
@@ -27,9 +27,10 @@ public class AiEvaluationService {
         this.client = Client.builder().apiKey(apiKey).build();
     }
 
-    public EvaluationResult evaluate(AnswerSubmission answerSubmission){
+    @Override
+    public EvaluationResult evaluate(EvaluationRequest request){
         // Implementation for evaluating the answer submission
-        String prompt = buildPrompt(answerSubmission);
+        String prompt = buildPrompt(request);
         try{
             String modelName = "gemini-3.5-flash";
             GenerateContentResponse response = client.models.generateContent(
@@ -40,11 +41,11 @@ public class AiEvaluationService {
             return parseResponse(Objects.requireNonNull(response.text()));
         } catch (Exception e) {
             log.error("Error during AI evaluation: {}", e.getMessage());
-            return fallbackResult();
+            throw new EvaluationException("AI evaluation failed", e);
         }
     }
 
-    private String buildPrompt(AnswerSubmission submission) {
+    private String buildPrompt(EvaluationRequest request) {
         return """
             You are an expert technical interviewer evaluating a coding submission.
             
@@ -82,22 +83,22 @@ public class AiEvaluationService {
             - 30-49:  Shows understanding but significant issues
             - 0-29:   Incorrect or missing solution
             """.formatted(
-                submission.getQuestion().getTitle(),
-                submission.getQuestion().getDescription(),
-                submission.getQuestion().getExpectedApproach(),
-                submission.getLanguage().name().toLowerCase(),
-                submission.getLanguage().name().toLowerCase(),
-                submission.getCode()
+                request.questionTitle(),
+                request.questionDescription(),
+                request.expectedApproach(),
+                request.language().name().toLowerCase(),
+                request.language().name().toLowerCase(),
+                request.code()
         );
     }
 
-    private EvaluationResult fallbackResult() {
-        return new EvaluationResult(
-                0,
-                "Evaluation unavailable at this time. Please try again later.",
-                "N/A", "N/A", "N/A", "N/A"
-        );
-    }
+//    private EvaluationResult fallbackResult() {
+//        return new EvaluationResult(
+//                0,
+//                "Evaluation unavailable at this time. Please try again later.",
+//                "N/A", "N/A", "N/A", "N/A"
+//        );
+//    }
 
     private EvaluationResult parseResponse(String rawText) throws Exception {
         // strip Markdown code fences if Claude wraps it in ```json ... ```

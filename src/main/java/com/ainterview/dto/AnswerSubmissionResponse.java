@@ -19,4 +19,6 @@ public class AnswerSubmissionResponse {
     private String spaceComplexity;
     private String strengths;
     private String improvements;
+    private String evaluationStatus;
+    private String evaluationFailureReason;
 }

@@ -37,5 +37,7 @@ public interface InterviewSessionRepository extends JpaRepository<InterviewSessi
             ORDER BY s.startedAt DESC
             """)
     List<InterviewSession> findRecentByUser(@Param("user") User user, Pageable pageable);
+
+    boolean existsByIdAndUserEmail(Long id, String email);
 }
 

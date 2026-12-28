@@ -4,6 +4,7 @@ import com.ainterview.dto.AnswerSubmissionResponse;
 import com.ainterview.dto.SubmitAnswerRequest;
 import com.ainterview.service.AnswerSubmissionService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -16,7 +17,7 @@ public class AnswerSubmissionController {
     private final AnswerSubmissionService answerSubmissionService;
 
     @PostMapping
-    public AnswerSubmissionResponse submitAnswer(@RequestBody SubmitAnswerRequest request){
-        return answerSubmissionService.submitAnswer(request);
+    public AnswerSubmissionResponse submitAnswer(@RequestBody SubmitAnswerRequest request, Authentication authentication){
+        return answerSubmissionService.submitAnswer(request, authentication.getName());
     }
 }
