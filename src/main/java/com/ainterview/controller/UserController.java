@@ -22,11 +22,13 @@ public class UserController {
     private final UserStatsService userStatsService;
 
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public UserResponse createUser(@RequestBody @Valid CreateUserRequest request){
         return userService.createUser(request);
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN') or @userService.isOwner(#id, authentication.name)")
     public UserResponse getUser(@PathVariable Long id){
         return userService.getUserById(id);
     }

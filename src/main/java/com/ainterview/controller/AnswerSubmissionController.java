@@ -3,6 +3,7 @@ package com.ainterview.controller;
 import com.ainterview.dto.AnswerSubmissionResponse;
 import com.ainterview.dto.SubmitAnswerRequest;
 import com.ainterview.service.AnswerSubmissionService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -17,7 +18,7 @@ public class AnswerSubmissionController {
     private final AnswerSubmissionService answerSubmissionService;
 
     @PostMapping
-    public AnswerSubmissionResponse submitAnswer(@RequestBody SubmitAnswerRequest request, Authentication authentication){
+    public AnswerSubmissionResponse submitAnswer(@RequestBody @Valid SubmitAnswerRequest request, Authentication authentication){
         return answerSubmissionService.submitAnswer(request, authentication.getName());
     }
 }

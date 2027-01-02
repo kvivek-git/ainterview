@@ -5,6 +5,7 @@ import com.ainterview.dto.CandidateQuestionResponse;
 import com.ainterview.dto.QuestionDto;
 import com.ainterview.model.Question;
 import com.ainterview.service.QuestionService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -19,7 +20,7 @@ public class QuestionController {
 
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
-    public Question createQuestion(@RequestBody QuestionDto dto) {
+    public Question createQuestion(@RequestBody @Valid QuestionDto dto) {
         return questionService.createQuestion(dto);
     }
 
@@ -41,7 +42,7 @@ public class QuestionController {
     @PreAuthorize("hasRole('ADMIN')")
     public Question updateQuestion(
             @PathVariable Long id,
-            @RequestBody QuestionDto dto
+            @RequestBody @Valid QuestionDto dto
     ) {
         return questionService.updateQuestion(id, dto);
     }

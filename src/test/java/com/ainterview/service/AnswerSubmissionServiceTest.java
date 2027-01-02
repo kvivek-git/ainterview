@@ -3,7 +3,9 @@ package com.ainterview.service;
 import com.ainterview.dto.SubmitAnswerRequest;
 import com.ainterview.model.InterviewSession;
 import com.ainterview.model.InterviewStatus;
+import com.ainterview.model.ProgrammingLanguage;
 import com.ainterview.repository.AnswerSubmissionRepository;
+import com.ainterview.repository.EvaluationOutboxRepository;
 import com.ainterview.repository.InterviewSessionRepository;
 import com.ainterview.repository.QuestionRepository;
 import org.junit.jupiter.api.Test;
@@ -33,7 +35,7 @@ class AnswerSubmissionServiceTest {
     private AnswerSubmissionRepository submissionRepository;
 
     @Mock
-    private AnswerEvaluator answerEvaluator;
+    private EvaluationOutboxRepository outboxRepository;
 
     @InjectMocks
     private AnswerSubmissionService answerSubmissionService;
@@ -43,7 +45,7 @@ class AnswerSubmissionServiceTest {
         SubmitAnswerRequest request = new SubmitAnswerRequest();
         request.setSessionId(1L);
         request.setQuestionId(10L);
-        request.setLanguage("JAVA");
+        request.setLanguage(ProgrammingLanguage.JAVA);
         request.setCode("class Main {}");
 
         InterviewSession session = InterviewSession.builder()
@@ -71,7 +73,7 @@ class AnswerSubmissionServiceTest {
         verifyNoInteractions(
                 questionRepository,
                 submissionRepository,
-                answerEvaluator
+                outboxRepository
         );
     }
 }

@@ -21,7 +21,9 @@ public class Question {
     @Column(columnDefinition = "TEXT")
     private String description;
 
-    private String difficulty;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Difficulty difficulty;
 
     private String topic;
 

@@ -1,13 +1,17 @@
 package com.ainterview.repository;
 
 import com.ainterview.model.AnswerSubmission;
+import com.ainterview.model.EvaluationStatus;
 import com.ainterview.model.InterviewSession;
 import com.ainterview.model.User;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 
 public interface AnswerSubmissionRepository extends JpaRepository<AnswerSubmission, Long> {
     List<AnswerSubmission> findByInterviewSession(InterviewSession session);
@@ -62,4 +66,12 @@ public interface AnswerSubmissionRepository extends JpaRepository<AnswerSubmissi
 
     // Count submissions per session
     Long countByInterviewSession(InterviewSession session);
+
+    List<AnswerSubmission> findByEvaluationStatusAndEvaluationLeaseExpiresAtBefore(
+            EvaluationStatus status,
+            Instant now
+    );
+
+    @EntityGraph(attributePaths = "question")
+    Optional<AnswerSubmission> findWithQuestionById(Long id);
 }

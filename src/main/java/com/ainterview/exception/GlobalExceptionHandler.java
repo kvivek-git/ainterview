@@ -4,6 +4,7 @@ import com.ainterview.dto.ErrorResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -46,7 +47,8 @@ public class GlobalExceptionHandler {
                 .collect(
                         Collectors.toMap(
                                 FieldError::getField,
-                                fe -> fe.getDefaultMessage() != null ? fe.getDefaultMessage() : "invalid"
+                                fe -> fe.getDefaultMessage() != null ? fe.getDefaultMessage() : "invalid",
+                                (first, second) -> first
                         )
                 );
         return Map.of(
@@ -81,5 +83,13 @@ public class GlobalExceptionHandler {
     @ResponseStatus(HttpStatus.UNAUTHORIZED)
     public ErrorResponse handleInvalidCredentials(InvalidCredentialsException ex, HttpServletRequest request) {
         return ErrorResponse.of(401, "Unauthorized", ex.getMessage(), request.getRequestURI());
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ErrorResponse handleUnreadableBody(
+            HttpMessageNotReadableException ex, HttpServletRequest request
+    ) {
+        return ErrorResponse.of(400, "Bad Request", "Invalid Json or unsupported field value", request.getRequestURI());
     }
 }
